@@ -1,0 +1,26 @@
+// Job 2: deploy the stack to Docker Swarm. Jenkins must run on the Swarm MANAGER node.
+// Jenkins job: Pipeline > "Pipeline script from SCM" > Script Path: Jenkinsfile.deploy
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Deploy stack') {
+            steps {
+                sh 'docker stack deploy -c docker-compose.yml paytm'
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                sh 'docker stack services paytm'
+            }
+        }
+    }
+}

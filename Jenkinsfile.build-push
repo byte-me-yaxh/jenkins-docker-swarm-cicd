@@ -1,0 +1,56 @@
+// Job 1: build 4 images from one Dockerfile and push them to DockerHub.
+// Jenkins job: Pipeline > "Pipeline script from SCM" > Script Path: Jenkinsfile.build-push
+
+def services = [
+    'movies'  : 'PAYTM MOVIES',
+    'train'   : 'PAYTM TRAIN',
+    'dth'     : 'PAYTM DTH',
+    'recharge': 'PAYTM RECHARGE'
+]
+
+pipeline {
+    agent any
+
+    environment {
+        DOCKERHUB_USER = 'ashbuild'   // change to your DockerHub username
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build images') {
+            steps {
+                script {
+                    for (s in services) {
+                        sh "docker build --build-arg SERVICE_TITLE='${s.value}' -t ${DOCKERHUB_USER}/paytm${s.key}:latest ."
+                    }
+                }
+            }
+        }
+
+        stage('Push to DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    script {
+                        for (s in services) {
+                            sh "docker push ${DOCKERHUB_USER}/paytm${s.key}:latest"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout || true'
+        }
+    }
+}
