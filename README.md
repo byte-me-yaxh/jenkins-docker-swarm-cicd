@@ -14,7 +14,7 @@ Two Jenkins pipelines automate the full container lifecycle: **build images -> p
     | docker build (1 Dockerfile -> 4 images: movies, train, dth, recharge)
     | docker push
     v
- DockerHub  (hpakala53/paytmmovies, paytmtrain, paytmdth, paytmrecharge)
+ DockerHub  (ashbuild/paytmmovies, paytmtrain, paytmdth, paytmrecharge)
     |
     v
  Jenkins job 2: Jenkinsfile.deploy
